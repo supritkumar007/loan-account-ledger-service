@@ -16,7 +16,7 @@ A production-oriented core lending & general-ledger microservice built with **Fa
 - [scripts/export_docs.py](scripts/export_docs.py) — Exports OpenAPI 3.1 YAML/JSON and Postman v2.1 collection
 - [docs/](docs/) — `openapi.yaml`, `openapi.json`, `postman_collection.json`, and `replay_report.json`
 - [tests/test_loan_ledger.py](tests/test_loan_ledger.py) — Automated test suite (ledger balance, idempotency, parallel concurrency, RBAC, accrual)
-- [WRITEUP.md](WRITEUP.md) — Concise 1-page architectural & replay write-up
+- [WRITEUP.md](WRITEUP.md) — Architectural & replay write-up
 
 ---
 
