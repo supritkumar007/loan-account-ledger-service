@@ -1,0 +1,1951 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dvara Loan Account & Double-Entry Ledger Service",
+    "description": "Production-oriented microfinance & retail lending core service featuring integer-paise accounting, FLAT_RATE & REDUCING_BALANCE schedules, strict double-entry general ledger with derived balances, idempotent & concurrency-safe repayments, RBAC (loan_officer, manager, auditor), an immutable audit trail, and EOD overdue accrual jobs.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/borrowers": {
+      "post": {
+        "tags": [
+          "Borrowers"
+        ],
+        "summary": "Create Borrower",
+        "description": "Register a new borrower (loan_officer or manager).",
+        "operationId": "create_borrower_api_v1_borrowers_post",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BorrowerCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BorrowerOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Borrowers"
+        ],
+        "summary": "List Borrowers",
+        "description": "List registered borrowers.",
+        "operationId": "list_borrowers_api_v1_borrowers_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BorrowerOut"
+                  },
+                  "title": "Response List Borrowers Api V1 Borrowers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/borrowers/{borrower_id}": {
+      "get": {
+        "tags": [
+          "Borrowers"
+        ],
+        "summary": "Get Borrower",
+        "description": "Fetch a borrower profile by ID.",
+        "operationId": "get_borrower_api_v1_borrowers__borrower_id__get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "borrower_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Borrower Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BorrowerOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": [
+          "Loan Products"
+        ],
+        "summary": "List Products",
+        "description": "List configured loan products.",
+        "operationId": "list_products_api_v1_products_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LoanProductOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Products Api V1 Products Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Loan Products"
+        ],
+        "summary": "Create Product",
+        "description": "Create a loan product (manager only).",
+        "operationId": "create_product_api_v1_products_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanProductCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanProductOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/loans": {
+      "post": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Create Loan",
+        "description": "Originate a new loan application in PENDING status.",
+        "operationId": "create_loan_api_v1_loans_post",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "List Loans",
+        "description": "List loans with optional borrower or status filters.",
+        "operationId": "list_loans_api_v1_loans_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "borrower_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Borrower Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LoanOut"
+                  },
+                  "title": "Response List Loans Api V1 Loans Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}": {
+      "get": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Get Loan",
+        "description": "Get loan account metadata.",
+        "operationId": "get_loan_api_v1_loans__loan_id__get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/disburse": {
+      "post": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Disburse Loan",
+        "description": "Disburse a PENDING loan (manager only - maker/checker control).\n\nGenerates the repayment schedule and posts balanced disbursement ledger entries.",
+        "operationId": "disburse_loan_api_v1_loans__loan_id__disburse_post",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/LoanDisburseRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/schedule": {
+      "get": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Get Schedule",
+        "description": "View instalment-by-instalment repayment schedule.",
+        "operationId": "get_schedule_api_v1_loans__loan_id__schedule_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleInstalmentOut"
+                  },
+                  "title": "Response Get Schedule Api V1 Loans  Loan Id  Schedule Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/balance": {
+      "get": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Get Balance",
+        "description": "View loan balances derived dynamically from double-entry ledger lines.",
+        "operationId": "get_balance_api_v1_loans__loan_id__balance_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanBalanceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/ledger": {
+      "get": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Get Loan Ledger",
+        "description": "View full double-entry journal entries and ledger lines for a loan.",
+        "operationId": "get_loan_ledger_api_v1_loans__loan_id__ledger_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/repayments": {
+      "post": {
+        "tags": [
+          "Loans & Repayments"
+        ],
+        "summary": "Post Repayment",
+        "description": "Post an idempotent, concurrency-safe loan repayment.\n\nRequires `Idempotency-Key` header (or `idempotency_key` body field).",
+        "operationId": "post_repayment_api_v1_loans__loan_id__repayments_post",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepaymentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ledger/trial-balance": {
+      "get": {
+        "tags": [
+          "General Ledger"
+        ],
+        "summary": "Read Trial Balance",
+        "description": "Compute system-wide double-entry Trial Balance from `ledger_lines` (manager/auditor).",
+        "operationId": "read_trial_balance_api_v1_ledger_trial_balance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/jobs/accrue-overdue": {
+      "post": {
+        "tags": [
+          "Scheduled Jobs"
+        ],
+        "summary": "Trigger Overdue Accrual",
+        "description": "Run the EOD overdue interest & penalty accrual job for `as_of_date` (manager only).",
+        "operationId": "trigger_overdue_accrual_api_v1_jobs_accrue_overdue_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccrualRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccrualRunOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "tags": [
+          "Audit Trail"
+        ],
+        "summary": "List Audit Logs",
+        "description": "Query the immutable audit trail (manager and auditor only).",
+        "operationId": "list_audit_logs_api_v1_audit_logs_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entity_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entity Type"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entity Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLogOut"
+                  },
+                  "title": "Response List Audit Logs Api V1 Audit Logs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccrualRunOut": {
+        "properties": {
+          "as_of_date": {
+            "type": "string",
+            "title": "As Of Date"
+          },
+          "instalments_marked_overdue": {
+            "type": "integer",
+            "title": "Instalments Marked Overdue"
+          },
+          "interest_accrued_paise": {
+            "type": "integer",
+            "title": "Interest Accrued Paise"
+          },
+          "penalty_accrued_paise": {
+            "type": "integer",
+            "title": "Penalty Accrued Paise"
+          },
+          "journals_posted": {
+            "type": "integer",
+            "title": "Journals Posted"
+          },
+          "skipped_already_accrued": {
+            "type": "integer",
+            "title": "Skipped Already Accrued"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of_date",
+          "instalments_marked_overdue",
+          "interest_accrued_paise",
+          "penalty_accrued_paise",
+          "journals_posted",
+          "skipped_already_accrued"
+        ],
+        "title": "AccrualRunOut"
+      },
+      "AccrualRunRequest": {
+        "properties": {
+          "as_of_date": {
+            "type": "string",
+            "title": "As Of Date",
+            "description": "Business EOD date YYYY-MM-DD",
+            "examples": [
+              "2026-02-01"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of_date"
+        ],
+        "title": "AccrualRunRequest"
+      },
+      "AuditLogOut": {
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "title": "Audit Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "actor_id": {
+            "type": "string",
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "before_state": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before State"
+          },
+          "after_state": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After State"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audit_id",
+          "timestamp",
+          "actor_id",
+          "actor_role",
+          "action",
+          "entity_type",
+          "entity_id",
+          "before_state",
+          "after_state",
+          "metadata"
+        ],
+        "title": "AuditLogOut"
+      },
+      "BorrowerCreate": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Full Name",
+            "examples": [
+              "Lakshmi Devi"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 8,
+            "title": "Phone",
+            "examples": [
+              "+91-9840011223"
+            ]
+          },
+          "kyc_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 4,
+            "title": "Kyc Id",
+            "examples": [
+              "AADHAAR-SYN-0001"
+            ]
+          },
+          "branch_code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "title": "Branch Code",
+            "examples": [
+              "TN-VEL-01"
+            ]
+          },
+          "center_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Center Code",
+            "examples": [
+              "CTR-04"
+            ]
+          },
+          "group_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Code",
+            "examples": [
+              "JLG-09"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "phone",
+          "kyc_id",
+          "branch_code"
+        ],
+        "title": "BorrowerCreate"
+      },
+      "BorrowerOut": {
+        "properties": {
+          "borrower_id": {
+            "type": "string",
+            "title": "Borrower Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "kyc_id": {
+            "type": "string",
+            "title": "Kyc Id"
+          },
+          "branch_code": {
+            "type": "string",
+            "title": "Branch Code"
+          },
+          "center_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Center Code"
+          },
+          "group_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Code"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "borrower_id",
+          "full_name",
+          "phone",
+          "kyc_id",
+          "branch_code",
+          "center_code",
+          "group_code",
+          "created_by",
+          "created_at"
+        ],
+        "title": "BorrowerOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoanBalanceOut": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "principal_disbursed_paise": {
+            "type": "integer",
+            "title": "Principal Disbursed Paise"
+          },
+          "principal_paid_paise": {
+            "type": "integer",
+            "title": "Principal Paid Paise"
+          },
+          "principal_outstanding_paise": {
+            "type": "integer",
+            "title": "Principal Outstanding Paise"
+          },
+          "accrued_interest_outstanding_paise": {
+            "type": "integer",
+            "title": "Accrued Interest Outstanding Paise"
+          },
+          "penalty_outstanding_paise": {
+            "type": "integer",
+            "title": "Penalty Outstanding Paise"
+          },
+          "suspense_balance_paise": {
+            "type": "integer",
+            "title": "Suspense Balance Paise"
+          },
+          "total_interest_recognized_paise": {
+            "type": "integer",
+            "title": "Total Interest Recognized Paise"
+          },
+          "total_penalty_recognized_paise": {
+            "type": "integer",
+            "title": "Total Penalty Recognized Paise"
+          },
+          "total_cash_collected_paise": {
+            "type": "integer",
+            "title": "Total Cash Collected Paise"
+          },
+          "total_outstanding_dues_paise": {
+            "type": "integer",
+            "title": "Total Outstanding Dues Paise"
+          },
+          "ledger_debits_paise": {
+            "type": "integer",
+            "title": "Ledger Debits Paise"
+          },
+          "ledger_credits_paise": {
+            "type": "integer",
+            "title": "Ledger Credits Paise"
+          },
+          "ledger_balanced": {
+            "type": "boolean",
+            "title": "Ledger Balanced"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "status",
+          "principal_disbursed_paise",
+          "principal_paid_paise",
+          "principal_outstanding_paise",
+          "accrued_interest_outstanding_paise",
+          "penalty_outstanding_paise",
+          "suspense_balance_paise",
+          "total_interest_recognized_paise",
+          "total_penalty_recognized_paise",
+          "total_cash_collected_paise",
+          "total_outstanding_dues_paise",
+          "ledger_debits_paise",
+          "ledger_credits_paise",
+          "ledger_balanced"
+        ],
+        "title": "LoanBalanceOut"
+      },
+      "LoanCreate": {
+        "properties": {
+          "borrower_id": {
+            "type": "string",
+            "title": "Borrower Id",
+            "examples": [
+              "brw_1234abcd"
+            ]
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id",
+            "examples": [
+              "prd_jlg_weekly"
+            ]
+          },
+          "principal_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Principal Paise",
+            "description": "Sanctioned principal in whole paise",
+            "examples": [
+              2000000
+            ]
+          },
+          "tenure_instalments": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 360.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenure Instalments",
+            "examples": [
+              52
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "borrower_id",
+          "product_id",
+          "principal_paise"
+        ],
+        "title": "LoanCreate"
+      },
+      "LoanDisburseRequest": {
+        "properties": {
+          "disbursement_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disbursement Date",
+            "description": "ISO date YYYY-MM-DD (defaults to current UTC date)",
+            "examples": [
+              "2026-01-05"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "LoanDisburseRequest"
+      },
+      "LoanOut": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "borrower_id": {
+            "type": "string",
+            "title": "Borrower Id"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "principal_paise": {
+            "type": "integer",
+            "title": "Principal Paise"
+          },
+          "annual_interest_bps": {
+            "type": "integer",
+            "title": "Annual Interest Bps"
+          },
+          "interest_method": {
+            "type": "string",
+            "title": "Interest Method"
+          },
+          "repayment_frequency": {
+            "type": "string",
+            "title": "Repayment Frequency"
+          },
+          "tenure_instalments": {
+            "type": "integer",
+            "title": "Tenure Instalments"
+          },
+          "penalty_rate_bps": {
+            "type": "integer",
+            "title": "Penalty Rate Bps"
+          },
+          "grace_period_days": {
+            "type": "integer",
+            "title": "Grace Period Days"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "disbursement_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disbursement Date"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "disbursed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disbursed By"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "borrower_id",
+          "product_id",
+          "principal_paise",
+          "annual_interest_bps",
+          "interest_method",
+          "repayment_frequency",
+          "tenure_instalments",
+          "penalty_rate_bps",
+          "grace_period_days",
+          "status",
+          "disbursement_date",
+          "created_by",
+          "disbursed_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LoanOut"
+      },
+      "LoanProductCreate": {
+        "properties": {
+          "product_code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 2,
+            "title": "Product Code",
+            "examples": [
+              "JLG_WEEKLY_52"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Name",
+            "examples": [
+              "Weekly JLG Group Loan (52W)"
+            ]
+          },
+          "interest_method": {
+            "type": "string",
+            "enum": [
+              "FLAT_RATE",
+              "REDUCING_BALANCE"
+            ],
+            "title": "Interest Method"
+          },
+          "repayment_frequency": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY"
+            ],
+            "title": "Repayment Frequency"
+          },
+          "annual_interest_bps": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Annual Interest Bps",
+            "examples": [
+              2200
+            ]
+          },
+          "penalty_rate_bps": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Penalty Rate Bps",
+            "examples": [
+              1800
+            ]
+          },
+          "grace_period_days": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Grace Period Days",
+            "default": 3
+          },
+          "min_principal_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Min Principal Paise",
+            "examples": [
+              500000
+            ]
+          },
+          "max_principal_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Principal Paise",
+            "examples": [
+              5000000
+            ]
+          },
+          "default_tenure": {
+            "type": "integer",
+            "maximum": 360.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Default Tenure",
+            "examples": [
+              52
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_code",
+          "name",
+          "interest_method",
+          "repayment_frequency",
+          "annual_interest_bps",
+          "penalty_rate_bps",
+          "min_principal_paise",
+          "max_principal_paise",
+          "default_tenure"
+        ],
+        "title": "LoanProductCreate"
+      },
+      "LoanProductOut": {
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "product_code": {
+            "type": "string",
+            "title": "Product Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "interest_method": {
+            "type": "string",
+            "title": "Interest Method"
+          },
+          "repayment_frequency": {
+            "type": "string",
+            "title": "Repayment Frequency"
+          },
+          "annual_interest_bps": {
+            "type": "integer",
+            "title": "Annual Interest Bps"
+          },
+          "penalty_rate_bps": {
+            "type": "integer",
+            "title": "Penalty Rate Bps"
+          },
+          "grace_period_days": {
+            "type": "integer",
+            "title": "Grace Period Days"
+          },
+          "min_principal_paise": {
+            "type": "integer",
+            "title": "Min Principal Paise"
+          },
+          "max_principal_paise": {
+            "type": "integer",
+            "title": "Max Principal Paise"
+          },
+          "default_tenure": {
+            "type": "integer",
+            "title": "Default Tenure"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_id",
+          "product_code",
+          "name",
+          "interest_method",
+          "repayment_frequency",
+          "annual_interest_bps",
+          "penalty_rate_bps",
+          "grace_period_days",
+          "min_principal_paise",
+          "max_principal_paise",
+          "default_tenure",
+          "created_at"
+        ],
+        "title": "LoanProductOut"
+      },
+      "RepaymentOut": {
+        "properties": {
+          "repayment_id": {
+            "type": "string",
+            "title": "Repayment Id"
+          },
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "journal_id": {
+            "type": "string",
+            "title": "Journal Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          },
+          "payment_channel": {
+            "type": "string",
+            "title": "Payment Channel"
+          },
+          "external_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Ref"
+          },
+          "value_date": {
+            "type": "string",
+            "title": "Value Date"
+          },
+          "posted_at": {
+            "type": "string",
+            "title": "Posted At"
+          },
+          "is_out_of_order": {
+            "type": "boolean",
+            "title": "Is Out Of Order"
+          },
+          "allocated_principal_paise": {
+            "type": "integer",
+            "title": "Allocated Principal Paise"
+          },
+          "allocated_interest_paise": {
+            "type": "integer",
+            "title": "Allocated Interest Paise"
+          },
+          "allocated_penalty_paise": {
+            "type": "integer",
+            "title": "Allocated Penalty Paise"
+          },
+          "allocated_suspense_paise": {
+            "type": "integer",
+            "title": "Allocated Suspense Paise"
+          },
+          "loan_status_after": {
+            "type": "string",
+            "title": "Loan Status After"
+          },
+          "idempotent_replay": {
+            "type": "boolean",
+            "title": "Idempotent Replay",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "repayment_id",
+          "loan_id",
+          "journal_id",
+          "idempotency_key",
+          "amount_paise",
+          "payment_channel",
+          "external_ref",
+          "value_date",
+          "posted_at",
+          "is_out_of_order",
+          "allocated_principal_paise",
+          "allocated_interest_paise",
+          "allocated_penalty_paise",
+          "allocated_suspense_paise",
+          "loan_status_after"
+        ],
+        "title": "RepaymentOut"
+      },
+      "RepaymentRequest": {
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Paise",
+            "description": "Repayment amount in whole paise",
+            "examples": [
+              45000
+            ]
+          },
+          "value_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Date",
+            "description": "Economic effective date YYYY-MM-DD (defaults to today)",
+            "examples": [
+              "2026-01-12"
+            ]
+          },
+          "payment_channel": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "NACH",
+              "NEFT",
+              "BC_AGENT"
+            ],
+            "title": "Payment Channel",
+            "default": "CASH"
+          },
+          "external_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Ref",
+            "examples": [
+              "UPI-REF-99182"
+            ]
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key",
+            "description": "Optional fallback if Idempotency-Key HTTP header is omitted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_paise"
+        ],
+        "title": "RepaymentRequest"
+      },
+      "ScheduleInstalmentOut": {
+        "properties": {
+          "instalment_id": {
+            "type": "string",
+            "title": "Instalment Id"
+          },
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "instalment_no": {
+            "type": "integer",
+            "title": "Instalment No"
+          },
+          "due_date": {
+            "type": "string",
+            "title": "Due Date"
+          },
+          "principal_due_paise": {
+            "type": "integer",
+            "title": "Principal Due Paise"
+          },
+          "interest_due_paise": {
+            "type": "integer",
+            "title": "Interest Due Paise"
+          },
+          "penalty_due_paise": {
+            "type": "integer",
+            "title": "Penalty Due Paise"
+          },
+          "interest_accrued_paise": {
+            "type": "integer",
+            "title": "Interest Accrued Paise"
+          },
+          "principal_paid_paise": {
+            "type": "integer",
+            "title": "Principal Paid Paise"
+          },
+          "interest_paid_paise": {
+            "type": "integer",
+            "title": "Interest Paid Paise"
+          },
+          "penalty_paid_paise": {
+            "type": "integer",
+            "title": "Penalty Paid Paise"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "last_paid_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Paid At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instalment_id",
+          "loan_id",
+          "instalment_no",
+          "due_date",
+          "principal_due_paise",
+          "interest_due_paise",
+          "penalty_due_paise",
+          "interest_accrued_paise",
+          "principal_paid_paise",
+          "interest_paid_paise",
+          "penalty_paid_paise",
+          "status",
+          "last_paid_at"
+        ],
+        "title": "ScheduleInstalmentOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API Token",
+        "description": "Role-based Bearer tokens: `officer-token-01` (loan_officer), `manager-token-01` (manager), `auditor-token-01` (auditor)."
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
+}

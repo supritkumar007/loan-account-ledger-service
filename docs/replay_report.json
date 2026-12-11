@@ -1,0 +1,100 @@
+{
+  "elapsed_seconds": 86.904,
+  "entities": {
+    "products": 3,
+    "borrowers": 240,
+    "loans_total": 300,
+    "loans_active": 244,
+    "loans_closed": 56
+  },
+  "replay_events": {
+    "total_events_processed": 5000,
+    "unique_repayments_posted": 4400,
+    "duplicate_events_handled": 600,
+    "out_of_order_events_handled": 897,
+    "total_repayment_paise_applied": 1042463000
+  },
+  "scheduled_accrual_job": {
+    "accrual_checkpoints_executed": 16,
+    "instalments_marked_overdue": 4563,
+    "total_interest_accrued_paise": 60397105,
+    "total_penalty_accrued_paise": 761871,
+    "idempotent_repeat_run_skipped": 1893,
+    "idempotent_repeat_run_penalty_paise": 0
+  },
+  "ledger_verification": {
+    "journal_entries": 23419,
+    "ledger_lines": 52622,
+    "audit_log_entries": 5260,
+    "grand_total_debit_paise": 2236621976,
+    "grand_total_credit_paise": 2236621976,
+    "imbalance_paise": 0,
+    "unbalanced_journal_count": 0,
+    "is_balanced": true,
+    "accounts": [
+      {
+        "account_code": "1010",
+        "account_name": "CASH_BANK",
+        "account_type": "ASSET",
+        "normal_side": "DEBIT",
+        "total_debit_paise": 1042463000,
+        "total_credit_paise": 1133000000,
+        "net_balance_paise": -90537000
+      },
+      {
+        "account_code": "1110",
+        "account_name": "LOAN_PRINCIPAL_RECEIVABLE",
+        "account_type": "ASSET",
+        "normal_side": "DEBIT",
+        "total_debit_paise": 1133000000,
+        "total_credit_paise": 907732229,
+        "net_balance_paise": 225267771
+      },
+      {
+        "account_code": "1120",
+        "account_name": "INTEREST_RECEIVABLE",
+        "account_type": "ASSET",
+        "normal_side": "DEBIT",
+        "total_debit_paise": 60397105,
+        "total_credit_paise": 52161573,
+        "net_balance_paise": 8235532
+      },
+      {
+        "account_code": "1130",
+        "account_name": "PENALTY_RECEIVABLE",
+        "account_type": "ASSET",
+        "normal_side": "DEBIT",
+        "total_debit_paise": 761871,
+        "total_credit_paise": 487865,
+        "net_balance_paise": 274006
+      },
+      {
+        "account_code": "2110",
+        "account_name": "BORROWER_SUSPENSE",
+        "account_type": "LIABILITY",
+        "normal_side": "CREDIT",
+        "total_debit_paise": 0,
+        "total_credit_paise": 23207550,
+        "net_balance_paise": 23207550
+      },
+      {
+        "account_code": "4110",
+        "account_name": "INTEREST_INCOME",
+        "account_type": "INCOME",
+        "normal_side": "CREDIT",
+        "total_debit_paise": 0,
+        "total_credit_paise": 119270888,
+        "net_balance_paise": 119270888
+      },
+      {
+        "account_code": "4120",
+        "account_name": "PENALTY_INCOME",
+        "account_type": "INCOME",
+        "normal_side": "CREDIT",
+        "total_debit_paise": 0,
+        "total_credit_paise": 761871,
+        "net_balance_paise": 761871
+      }
+    ]
+  }
+}
